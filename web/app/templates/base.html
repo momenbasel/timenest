@@ -39,13 +39,13 @@
     };
     </script>
 </head>
-<body class="bg-ink-950 text-ink-100 min-h-screen font-sans antialiased">
+<body class="bg-ink-950 text-ink-100 min-h-dvh font-sans antialiased">
 
-<div class="flex min-h-screen">
+<div class="flex flex-col md:flex-row min-h-dvh">
 
     {# ------------------- sidebar ------------------- #}
-    <aside class="w-60 shrink-0 border-r border-ink-800 bg-ink-900/80 backdrop-blur flex flex-col">
-        <div class="px-5 py-6 border-b border-ink-800">
+    <aside class="relative md:w-52 lg:w-60 shrink-0 border-r border-ink-800 bg-ink-900/80 backdrop-blur flex flex-col">
+        <div class="px-4 py-3 md:px-5 md:py-6 border-b border-ink-800">
             <div class="flex items-center gap-3">
                 <svg class="h-8 w-8 text-accent-500" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="16" cy="16" r="12"></circle>
@@ -57,7 +57,7 @@
                 </div>
             </div>
         </div>
-        <nav class="flex-1 py-4 px-2 space-y-1 text-sm">
+        <nav aria-label="Main" class="grid grid-cols-4 md:block md:flex-1 py-2 md:py-4 px-2 md:space-y-1 text-xs md:text-sm">
             {% set nav = [
                 ('dashboard', '/',        'Dashboard',
                     'M3 12 L12 3 L21 12 M5 10 V21 H19 V10'),
@@ -69,8 +69,8 @@
                     'M12 15 a3 3 0 1 0 0-6 a3 3 0 0 0 0 6 M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z')
             ] %}
             {% for key, href, label, d in nav %}
-            <a href="{{ href }}"
-               class="flex items-center gap-3 rounded-md px-3 py-2 transition
+            <a href="{{ href }}" {% if page == key %}aria-current="page"{% endif %}
+               class="flex flex-col md:flex-row items-center gap-1 md:gap-3 rounded-md md:px-3 py-2 transition-colors
                       {% if page == key %}bg-ink-800 text-white{% else %}text-ink-300 hover:bg-ink-800/60 hover:text-white{% endif %}">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                     <path d="{{ d }}"></path>
@@ -79,21 +79,23 @@
             </a>
             {% endfor %}
         </nav>
-        <div class="px-4 py-4 border-t border-ink-800 text-xs text-ink-400">
+        <div class="absolute top-2 right-0 md:static px-4 py-4 md:border-t border-ink-800 text-sm text-ink-300">
             <a href="/logout" class="hover:text-white">Sign out</a>
         </div>
     </aside>
 
     {# ------------------- main ------------------- #}
-    <main class="flex-1 overflow-y-auto">
-        <header class="sticky top-0 z-10 bg-ink-950/80 backdrop-blur border-b border-ink-800 px-8 py-4 flex items-center justify-between">
+    <main class="flex-1 min-w-0">
+        <header class="sticky top-0 z-10 bg-ink-950/80 backdrop-blur border-b border-ink-800 px-4 md:px-8 py-4 flex items-center justify-between">
             <h1 class="text-xl font-semibold tracking-tight">{% block heading %}{% endblock %}</h1>
-            <div class="text-xs text-ink-400 flex items-center gap-2">
-                <span class="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Samba online
+            {% if sessions is defined %}
+            <div class="text-xs flex items-center gap-2 {{ 'text-amber-300' if sessions is none else 'text-emerald-300' }}">
+                <span class="inline-block h-2 w-2 rounded-full bg-current"></span>
+                {{ 'Status unavailable' if sessions is none else 'Samba online' }}
             </div>
+            {% endif %}
         </header>
-        <section class="px-8 py-8">
+        <section class="px-4 py-5 md:px-8 md:py-8">
             {% block content %}{% endblock %}
         </section>
     </main>

@@ -36,6 +36,12 @@ class TimeNestUser:
     used_bytes: int
     last_backup_ts: int | None
 
+    @property
+    def quota_percent(self) -> int | None:
+        if self.quota_gb <= 0:
+            return None
+        return self.used_bytes * 100 // (self.quota_gb * 1024**3)
+
 
 @dataclass(frozen=True, slots=True)
 class SmbSession:
@@ -107,12 +113,12 @@ class SambaManager:
 
     # --------------------------------------------------------------- sessions
 
-    async def list_sessions(self) -> list[SmbSession]:
+    async def list_sessions(self) -> list[SmbSession] | None:
         try:
             out = await self._exec("smbstatus", "-b")
         except RuntimeError as exc:
             log.warning("smbstatus failed: %s", exc)
-            return []
+            return None
         return [
             SmbSession(
                 pid=int(m["pid"]),
@@ -139,9 +145,9 @@ class SambaManager:
             for line in conf.read_text().splitlines():
                 key, _, val = line.strip().partition("=")
                 if key.strip() == "fruit:time machine max size":
-                    return int(val.strip().rstrip("Gg"))
-        except OSError:
-            pass
+                    return max(0, int(val.strip().rstrip("Gg")))
+        except (OSError, ValueError):
+            log.warning("Cannot read quota for %s", conf.stem)
         return 0
 
     async def _exec(self, *args: str) -> str:

@@ -62,7 +62,7 @@ async def render(settings: Settings, mgr: samba_mgr.SambaManager) -> bytes:
     users_gauge.set(len(users))
 
     sessions = await mgr.list_sessions()
-    sessions_gauge.set(len(sessions))
+    sessions_gauge.set(len(sessions) if sessions is not None else float("nan"))
 
     for u in users:
         used_gauge.labels(user=u.username).set(u.used_bytes)

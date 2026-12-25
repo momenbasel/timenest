@@ -23,7 +23,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-    <div class="lg:col-span-2 rounded-xl border border-ink-800 bg-ink-900">
+    <div class="lg:col-span-2 overflow-x-auto rounded-xl border border-ink-800 bg-ink-900">
         <div class="px-5 py-4 border-b border-ink-800 flex items-center justify-between">
             <div>
                 <div class="font-medium">Configured users</div>
@@ -45,7 +45,7 @@
                 <tr class="border-t border-ink-800/60">
                     <td class="px-5 py-3 font-medium">{{ u.username }}</td>
                     <td class="px-5 py-3">{{ u.used_bytes | bytes }}</td>
-                    <td class="px-5 py-3">{{ u.quota_gb }} GB</td>
+                    <td class="px-5 py-3">{% if u.quota_gb %}{{ u.quota_gb }} GB{% else %}Unknown{% endif %}</td>
                     <td class="px-5 py-3 text-ink-300">{{ u.last_backup_ts | ts }}</td>
                     <td class="px-5 py-3 text-right">
                         <form method="post" action="/users/{{ u.username }}/delete"
@@ -57,7 +57,7 @@
                 </tr>
             {% else %}
                 <tr><td colspan="5" class="px-5 py-10 text-center text-ink-500">
-                    No users yet. Add one on the right.
+                    No users yet. Use the Create user form.
                 </td></tr>
             {% endfor %}
             </tbody>

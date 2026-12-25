@@ -297,6 +297,14 @@ timenest_disk_free_bytes{mount="..."}
 timenest_disk_smart_status{device="..."}
 ```
 
+### Reading the dashboard
+
+Select **90% or more** to see targets near or above their configured quota, highest usage first.
+The estimate compares directory size with the configured quota. Targets with an unknown quota
+stay in **All**. Last activity can reflect a directory modification, so confirm completed backups
+in Time Machine on the Mac. If Samba cannot be queried, the dashboard shows status unavailable
+and the active sessions metric reports `NaN`.
+
 ### Alerts
 
 TimeNest can notify on backup failure or quota breach via:

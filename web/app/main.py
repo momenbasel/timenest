@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import secrets
 from pathlib import Path
@@ -132,15 +133,23 @@ def logout(request: Request) -> Response:
 @app.get("/", response_class=HTMLResponse)
 async def dashboard(request: Request, user: str = LoginDep) -> Response:
     mgr = _mgr()
-    users = mgr.list_users()
-    sessions = await mgr.list_sessions()
+    users, sessions = await asyncio.gather(asyncio.to_thread(mgr.list_users), mgr.list_sessions())
+    near_limit = sorted(
+        (u for u in users if u.quota_percent is not None and u.quota_percent >= 90),
+        key=lambda u: u.quota_percent or 0,
+        reverse=True,
+    )
+    filtered = request.query_params.get("quota") == "near"
     du = disks.usage(settings.backup_path)
     return templates.TemplateResponse(
         "dashboard.html",
         {
             "request": request,
             "page": "dashboard",
-            "users": users,
+            "users": near_limit if filtered else users,
+            "user_count": len(users),
+            "near_count": len(near_limit),
+            "filtered": filtered,
             "sessions": sessions,
             "disk": du,
             "backup_path": str(settings.backup_path),

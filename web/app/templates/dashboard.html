@@ -3,97 +3,125 @@
 {% block heading %}Dashboard{% endblock %}
 {% block content %}
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-3 tabular-nums">
 
-    <div class="rounded-xl border border-ink-800 bg-ink-900 p-5">
-        <div class="text-xs uppercase tracking-wider text-ink-400">Users</div>
-        <div class="mt-2 text-3xl font-semibold">{{ users | length }}</div>
-        <div class="text-xs text-ink-500 mt-1">configured for Time Machine</div>
+    <div class="rounded-xl border border-ink-800 bg-ink-900 p-3 sm:p-5">
+        <div class="text-xs uppercase tracking-wider text-ink-300">Users</div>
+        <div class="mt-2 text-xl sm:text-3xl font-semibold">{{ user_count }}</div>
+        <div class="text-xs text-ink-300 mt-1">configured for Time Machine</div>
     </div>
 
-    <div class="rounded-xl border border-ink-800 bg-ink-900 p-5">
-        <div class="text-xs uppercase tracking-wider text-ink-400">Active sessions</div>
-        <div class="mt-2 text-3xl font-semibold">{{ sessions | length }}</div>
-        <div class="text-xs text-ink-500 mt-1">Macs currently connected</div>
+    <div class="rounded-xl border border-ink-800 bg-ink-900 p-3 sm:p-5">
+        <div class="text-xs uppercase tracking-wider text-ink-300">Sessions</div>
+        <div class="mt-2 text-xl sm:text-3xl font-semibold">{{ sessions | length if sessions is not none else "?" }}</div>
+        <div class="text-xs text-ink-300 mt-1">{{ 'Could not check Samba' if sessions is none else 'active SMB connections' }}</div>
     </div>
 
-    <div class="rounded-xl border border-ink-800 bg-ink-900 p-5">
-        <div class="text-xs uppercase tracking-wider text-ink-400">Disk used</div>
+    <div class="rounded-xl border border-ink-800 bg-ink-900 p-3 sm:p-5">
+        <div class="text-xs uppercase tracking-wider text-ink-300">Disk used</div>
         {% if disk %}
-        <div class="mt-2 text-3xl font-semibold">{{ disk.percent }}%</div>
-        <div class="text-xs text-ink-500 mt-1">{{ disk.used_bytes | bytes }} / {{ disk.total_bytes | bytes }}</div>
+        <div class="mt-2 text-xl sm:text-3xl font-semibold">{{ disk.percent }}%</div>
+        <div class="text-xs text-ink-300 mt-1">{{ disk.used_bytes | bytes }} / {{ disk.total_bytes | bytes }}</div>
         {% else %}
-        <div class="mt-2 text-3xl font-semibold text-ink-500">-</div>
-        <div class="text-xs text-ink-500 mt-1">backup volume not mounted</div>
+        <div class="mt-2 text-xl sm:text-3xl font-semibold text-ink-300">-</div>
+        <div class="text-xs text-ink-300 mt-1">backup volume not mounted</div>
         {% endif %}
     </div>
 
-    <div class="rounded-xl border border-ink-800 bg-ink-900 p-5">
-        <div class="text-xs uppercase tracking-wider text-ink-400">Free space</div>
+    <div class="rounded-xl border border-ink-800 bg-ink-900 p-3 sm:p-5">
+        <div class="text-xs uppercase tracking-wider text-ink-300">Free space</div>
         {% if disk %}
-        <div class="mt-2 text-3xl font-semibold">{{ disk.free_bytes | bytes }}</div>
-        <div class="text-xs text-ink-500 mt-1">on {{ backup_path }}</div>
+        <div class="mt-2 text-xl sm:text-3xl font-semibold">{{ disk.free_bytes | bytes }}</div>
+        <div class="text-xs text-ink-300 mt-1 break-all">on {{ backup_path }}</div>
         {% else %}
-        <div class="mt-2 text-3xl font-semibold text-ink-500">-</div>
+        <div class="mt-2 text-xl sm:text-3xl font-semibold text-ink-300">-</div>
         {% endif %}
     </div>
 
 </div>
 
-<div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="mt-8 grid grid-cols-1 xl:grid-cols-3 gap-6">
 
-    <div class="lg:col-span-2 rounded-xl border border-ink-800 bg-ink-900">
+    <div class="xl:col-span-2 rounded-xl border border-ink-800 bg-ink-900">
         <div class="px-5 py-4 border-b border-ink-800 flex items-center justify-between">
             <div>
-                <div class="font-medium">Users</div>
-                <div class="text-xs text-ink-400">per-user Time Machine targets</div>
+                <h2 class="font-medium">Backup targets</h2>
+                <div class="text-xs text-ink-300">Estimated use by account</div>
             </div>
-            <a href="/users" class="text-xs text-accent-400 hover:text-accent-300">Manage -&gt;</a>
+            <a href="/users" class="text-xs text-accent-400 hover:text-accent-300">Manage users</a>
         </div>
-        <table class="w-full text-sm">
-            <thead class="text-xs uppercase tracking-wider text-ink-400">
-                <tr>
-                    <th class="text-left px-5 py-2">User</th>
-                    <th class="text-left px-5 py-2">Used</th>
-                    <th class="text-left px-5 py-2">Quota</th>
-                    <th class="text-left px-5 py-2">Last backup</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for u in users %}
-                <tr class="border-t border-ink-800/60">
-                    <td class="px-5 py-3 font-medium">{{ u.username }}</td>
-                    <td class="px-5 py-3">{{ u.used_bytes | bytes }}</td>
-                    <td class="px-5 py-3">{{ u.quota_gb }} GB</td>
-                    <td class="px-5 py-3 text-ink-300">{{ u.last_backup_ts | ts }}</td>
-                </tr>
-            {% else %}
-                <tr><td colspan="4" class="px-5 py-10 text-center text-ink-500">
-                    No users yet. <a href="/users" class="text-accent-400 hover:underline">Create one -&gt;</a>
-                </td></tr>
+        {% if user_count or filtered %}
+        <nav class="flex flex-wrap gap-2 px-4 py-3 text-xs" aria-label="Quota filter">
+            {% for active, href, label, count in [(not filtered, '/', 'All', user_count), (filtered, '/?quota=near', '90% or more', near_count)] %}
+            <a href="{{ href }}" {% if active %}aria-current="page"{% endif %}
+               class="rounded-md border px-3 py-2 {{ 'border-accent-500 text-accent-400 bg-accent-500/10' if active else 'border-ink-700 text-ink-200 hover:bg-ink-800' }}">
+                {{ label }} <span class="ml-1 font-semibold">{{ count }}</span>
+            </a>
             {% endfor %}
-            </tbody>
-        </table>
+        </nav>
+        {% endif %}
+        <ul class="tabular-nums">
+        {% for u in users %}
+            {% set pct = u.quota_percent %}
+            <li class="border-t border-ink-800 px-5 py-4">
+                <div class="flex items-baseline justify-between gap-3 text-sm">
+                    <span class="font-medium break-all">{{ u.username }}</span>
+                    {% if pct is not none %}
+                    <span class="shrink-0 {{ 'text-red-300' if pct >= 100 else 'text-amber-300' if pct >= 90 else 'text-ink-200' }}">
+                        {{ pct }}%{% if pct >= 100 %} · Limit reached{% elif pct >= 90 %} · Near limit{% endif %}
+                    </span>
+                    {% else %}
+                    <span class="shrink-0 text-ink-300">Quota unknown</span>
+                    {% endif %}
+                </div>
+                {% if pct is not none %}
+                <div aria-hidden="true" class="mt-2 h-1.5 rounded-full bg-ink-700 overflow-hidden">
+                    <div class="h-full {{ 'bg-red-400' if pct >= 100 else 'bg-amber-400' if pct >= 90 else 'bg-accent-500' }}"
+                         style="width: {{ [pct, 100] | min }}%"></div>
+                </div>
+                {% endif %}
+                <div class="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-ink-300">
+                    <span>{{ u.used_bytes | bytes }}{% if pct is not none %} of {{ u.quota_gb }} GB{% endif %} used</span>
+                    <span>Last activity · {{ u.last_backup_ts | ts }}</span>
+                </div>
+            </li>
+        {% else %}
+            <li class="px-5 py-10 text-center text-sm text-ink-300">
+                {% if filtered %}
+                No targets at 90% or above. <a href="/" class="text-accent-400 hover:underline">View all</a>
+                {% else %}
+                No users yet. <a href="/users" class="text-accent-400 hover:underline">Create a user</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
     </div>
 
     <div class="rounded-xl border border-ink-800 bg-ink-900">
         <div class="px-5 py-4 border-b border-ink-800">
             <div class="font-medium">Live sessions</div>
-            <div class="text-xs text-ink-400">SMB connections currently streaming</div>
+            <div class="text-xs text-ink-300">Connected SMB clients</div>
         </div>
         <ul class="divide-y divide-ink-800/60">
-        {% for s in sessions %}
-            <li class="px-5 py-3 text-sm flex items-center justify-between">
+        {% for s in sessions or [] %}
+            <li class="px-5 py-3 text-sm flex flex-wrap gap-2 break-all items-center justify-between">
                 <div>
                     <div class="font-medium">{{ s.user }}</div>
-                    <div class="text-xs text-ink-400">{{ s.machine }} ({{ s.ip }})</div>
+                    <div class="text-xs text-ink-300">{{ s.machine }} ({{ s.ip }})</div>
                 </div>
                 <span class="text-[10px] uppercase tracking-wider rounded-full bg-emerald-500/10 text-emerald-400 px-2 py-0.5">
                     {{ s.protocol }}
                 </span>
             </li>
         {% else %}
-            <li class="px-5 py-8 text-center text-ink-500 text-sm">Idle.</li>
+            <li class="px-5 py-8 text-center text-ink-300 text-sm">
+                {% if sessions is none %}
+                Could not read SMB sessions. Check the Samba container and Docker access, then
+                <a class="text-accent-400 hover:underline" href="{{ '/?quota=near' if filtered else '/' }}">retry</a>.
+                {% else %}
+                No active connections.
+                {% endif %}
+            </li>
         {% endfor %}
         </ul>
     </div>
